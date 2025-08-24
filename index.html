@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Number Types — Check All That Apply · Created by Mr. McLean Math</title>
+<style>
+  :root{
+    --bg:#0b1226; --card:#101828; --text:#e5e7eb; --muted:#9ca3af; --line:#1f2937;
+    --accent:#38bdf8; --ok:#22c55e; --bad:#ef4444; --btn:#0f172a; --focus:#7dd3fc;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial;
+    background:linear-gradient(180deg,#0b1226 0%, #0e1533 70%); color:var(--text);
+  }
+  .wrap{max-width:1100px; margin:0 auto; padding:16px}
+  header{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; padding:12px 0 8px 0}
+  header h1{font-size:18px; margin:0; font-weight:600; color:#f3f4f6}
+  .controls{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center}
+  .control{display:flex; align-items:center; gap:6px; background:rgba(255,255,255,0.04); border:1px solid var(--line); padding:6px 8px; border-radius:10px}
+  select, button, input[type="checkbox"]{font:inherit}
+  select, .btn{
+    background:#0f172a; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:8px 10px; cursor:pointer;
+  }
+  select:focus, .btn:focus, .ck:focus{outline:3px solid var(--focus); outline-offset:2px}
+  .btn.primary{background:#0c1b3a}
+  .btn.secondary{background:#0c243a}
+  .btn.ghost{background:transparent; border-color:#334155}
+  .row{display:grid; gap:14px}
+  @media (min-width:900px){ .row{grid-template-columns: 3fr 2fr} }
+  .card{
+    background:linear-gradient(180deg,#0f172a, #0b1226); border:1px solid var(--line);
+    border-radius:16px; padding:16px; box-shadow:0 10px 30px rgba(0,0,0,0.3);
+  }
+  .number{
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size:44px; letter-spacing:1px; text-align:center; margin:8px 0 6px 0; white-space:pre; user-select:none;
+  }
+  .prompt{text-align:center; color:#cbd5e1; margin:0 0 12px 0}
+  .choices{display:grid; gap:10px; grid-template-columns:repeat(2,minmax(200px,1fr)); justify-items:stretch}
+  .ck{
+    display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #334155; border-radius:12px;
+    background:#0f1a30; cursor:pointer; user-select:none;
+  }
+  .ck input{width:18px; height:18px}
+  .feedback{margin-top:10px; padding:10px; border-radius:12px; border:1px solid var(--line); background:#0c162a}
+  .feedback.ok{border-color:#134e4a; background:#052e2b}
+  .feedback.bad{border-color:#4c1d1d; background:#2a0c0c}
+  .steps{margin-top:10px; border:1px solid var(--line); border-radius:12px}
+  .steps summary{cursor:pointer; padding:10px 12px; background:#0b182e; border-bottom:1px solid var(--line)}
+  .steps .content{padding:10px 12px; line-height:1.5}
+  .pvrow{display:flex; flex-wrap:wrap; gap:8px}
+  .pv{border:1px solid #334155; border-radius:10px; padding:6px 10px}
+  footer{margin:18px 0 8px 0; text-align:center; color:#9ca3af}
+  .popup{
+    position:fixed; left:50%; transform:translateX(-50%); top:18px; background:#0c1b3a; color:#e5e7eb;
+    padding:10px 14px; border:1px solid var(--line); border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,0.4);
+    display:none; z-index:1000
+  }
+  .modal{
+    position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.55); z-index:1001;
+  }
+  .modal .panel{
+    width:min(780px, 92vw); max-height:82vh; overflow:auto;
+    background:#0d142a; border:1px solid var(--line); border-radius:16px; padding:16px;
+  }
+  .kbd{font-family:ui-monospace,monospace; background:#0b1324; border:1px solid #334155; border-radius:6px; padding:2px 6px}
+  /* High contrast */
+  body.hc{--bg:#000; --card:#000; --text:#fff; --muted:#eee; --line:#888; --accent:#fff; --ok:#0f0; --bad:#f00; --btn:#000}
+</style>
+</head>
+<body>
+<div id="popup" class="popup" role="status" aria-live="polite"></div>
+
+<div class="modal" id="howtoModal" aria-hidden="true" aria-labelledby="howtoTitle" role="dialog">
+  <div class="panel">
+    <h2 id="howtoTitle" style="margin:6px 0 6px 0;">How to Play — Number Types</h2>
+    <ol style="line-height:1.6">
+      <li>Look at the number shown (spaces separate thousands).</li>
+      <li>Check <b>all</b> boxes that apply: Even, Odd, Prime, Composite.</li>
+      <li>Keyboard: <span class="kbd">1–4</span> toggle the boxes; <span class="kbd">Enter</span> submits; <span class="kbd">Esc</span> clears.</li>
+      <li>Scoring: +10 for a completely correct set. Streak bonus +5 at 5, 10, 15, …</li>
+      <li>Timer (optional): 30/60/90/120 s. When it ends, view your summary.</li>
+    </ol>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px">
+      <button class="btn" id="closeHowto">Start</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <h1>Number Types — Check All That Apply</h1>
+    <div class="controls" role="toolbar" aria-label="Controls">
+      <div class="control">
+        <label for="difficulty">Difficulty</label>
+        <select id="difficulty" aria-label="Select difficulty">
+          <option value="easy" selected>Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+          <option value="mixed">Mixed</option>
+        </select>
+      </div>
+      <div class="control">
+        <label><input type="checkbox" id="timerToggle" /> Timer</label>
+        <select id="timerLen" aria-label="Timer length" disabled>
+          <option value="30">30 s</option>
+          <option value="60" selected>60 s</option>
+          <option value="90">90 s</option>
+          <option value="120">120 s</option>
+        </select>
+        <span id="timeLeft" aria-live="polite" style="min-width:60px; text-align:right; display:inline-block;"></span>
+      </div>
+      <div class="control">
+        <label><input type="checkbox" id="soundToggle" checked /> Sound</label>
+      </div>
+      <div class="control">
+        <label><input type="checkbox" id="contrastToggle" /> High contrast</label>
+      </div>
+      <button class="btn ghost" id="resetBtn" title="Reset session (keeps settings)">Reset</button>
+    </div>
+  </header>
+
+  <div class="row">
+    <section class="card" aria-labelledby="qTitle">
+      <h2 id="qTitle" style="margin:0 0 6px 0; font-size:16px; color:#cbd5e1;">Question</h2>
+      <div class="number" id="number" aria-label="Number"></div>
+      <p class="prompt" id="prompt">Check all labels that apply to this whole number.</p>
+
+      <div class="choices" id="choices">
+        <label class="ck"><input type="checkbox" data-kind="even" />Even</label>
+        <label class="ck"><input type="checkbox" data-kind="odd" />Odd</label>
+        <label class="ck"><input type="checkbox" data-kind="prime" />Prime</label>
+        <label class="ck"><input type="checkbox" data-kind="composite" />Composite</label>
+      </div>
+
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px">
+        <button class="btn secondary" id="clearBtn" aria-label="Clear selections">Clear</button>
+        <button class="btn primary" id="submitBtn" aria-label="Submit answer">Submit</button>
+        <button class="btn" id="nextBtn" aria-label="Next question">Next</button>
+      </div>
+
+      <div id="feedback" class="feedback" aria-live="polite" style="display:none"></div>
+
+      <details id="steps" class="steps" style="display:none">
+        <summary>Show Steps</summary>
+        <div class="content" id="stepsContent"></div>
+      </details>
+    </section>
+
+    <aside class="card">
+      <h3 style="margin:0 0 6px 0; font-size:15px; color:#cbd5e1;">Session Summary</h3>
+      <div id="summary">
+        <div>Total answered: <span id="sumTotal">0</span></div>
+        <div>Correct: <span id="sumCorrect">0</span></div>
+        <div>Accuracy: <span id="sumAcc">0%</span></div>
+        <div>Score: <span id="sumScore">0</span></div>
+      </div>
+      <details id="incorrectList" style="margin-top:8px">
+        <summary>Incorrect Answers (0)</summary>
+        <div id="incItems" style="margin-top:6px; display:grid; gap:8px"></div>
+      </details>
+      <footer style="margin-top:12px">Created by Mr. McLean Math</footer>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function(){
+  // ---------- Elements & state ----------
+  const els = {
+    number: document.getElementById("number"),
+    choices: document.getElementById("choices"),
+    feedback: document.getElementById("feedback"),
+    steps: document.getElementById("steps"),
+    stepsContent: document.getElementById("stepsContent"),
+    difficulty: document.getElementById("difficulty"),
+    timerToggle: document.getElementById("timerToggle"),
+    timerLen: document.getElementById("timerLen"),
+    timeLeft: document.getElementById("timeLeft"),
+    soundToggle: document.getElementById("soundToggle"),
+    contrastToggle: document.getElementById("contrastToggle"),
+    resetBtn: document.getElementById("resetBtn"),
+    popup: document.getElementById("popup"),
+    incorrectList: document.getElementById("incorrectList"),
+    incItems: document.getElementById("incItems"),
+    sumTotal: document.getElementById("sumTotal"),
+    sumCorrect: document.getElementById("sumCorrect"),
+    sumAcc: document.getElementById("sumAcc"),
+    sumScore: document.getElementById("sumScore"),
+    howto: document.getElementById("howtoModal"),
+    closeHowto: document.getElementById("closeHowto")
+  };
+
+  const DIFF = {
+    easy:   {min:0, max:50},
+    medium: {min:51, max:500},
+    hard:   {min:501, max:999999},
+    mixed:  {min:0, max:999999}
+  };
+
+  let state = {
+    n:0, display:"", total:0, correct:0, score:0, streak:0,
+    timerOn:false, timeRemaining:0, timerId:null, soundOn:true, incorrect:[]
+  };
+
+  // ---------- Utilities ----------
+  function randInt(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+
+  function formatWithSpaces(num){
+    const s = String(num);
+    if (s.length<=3) return s;
+    const rev = s.split("").reverse();
+    let out=[];
+    for (let i=0;i<rev.length;i++){
+      if(i>0 && i%3===0) out.push(" ");
+      out.push(rev[i]);
+    }
+    return out.reverse().join("");
+  }
+
+  function factorsUpToSqrt(n){
+    const steps = [];
+    if (n<2) return {isPrime:false, factor:null, steps:["Prime/composite only apply to integers > 1."]};
+    if (n%2===0){
+      if (n===2) return {isPrime:true, factor:null, steps:["2 has no divisors other than 1 and 2."]};
+      return {isPrime:false, factor:[2, n/2], steps:["Divisible by 2 → composite."]};
+    }
+    const limit = Math.floor(Math.sqrt(n));
+    for(let d=3; d<=limit; d+=2){
+      if (n%d===0){
+        return {isPrime:false, factor:[d, n/d], steps:[`Tried divisors up to √${n} ≈ ${limit}. Found ${d} × ${n/d}.`]};
+      }
+    }
+    return {isPrime:true, factor:null, steps:[`No divisor found up to √${n} ≈ ${limit}.`]};
+  }
+
+  function truthSet(n){
+    const set = new Set();
+    // even/odd
+    if (n%2===0) set.add("even"); else set.add("odd");
+    // prime/composite (only for >1)
+    if (n>1){
+      const res = factorsUpToSqrt(n);
+      if (res.isPrime) set.add("prime"); else set.add("composite");
+    }
+    return set;
+  }
+
+  function renderNumber(n){ els.number.textContent = formatWithSpaces(n); }
+
+  function getChecked(){
+    const boxes = els.choices.querySelectorAll("input[type=checkbox]");
+    const picked = new Set();
+    boxes.forEach(b=>{ if(b.checked) picked.add(b.dataset.kind); });
+    return picked;
+  }
+
+  function setChecked(set){
+    const boxes = els.choices.querySelectorAll("input[type=checkbox]");
+    boxes.forEach(b=>{ b.checked = set.has(b.dataset.kind); });
+  }
+
+  function setsEqual(a,b){
+    if (a.size !== b.size) return false;
+    for (const x of a) if (!b.has(x)) return false;
+    return true;
+  }
+
+  // ---------- Question generation ----------
+  function nextQuestion(){
+    clearFeedback();
+    setChecked(new Set());
+    const diff = els.difficulty.value;
+    let {min,max} = DIFF[diff];
+    // balance: slightly bias toward primes/semiprimes in medium+hard
+    let n;
+    for(let tries=0; tries<20; tries++){
+      n = randInt(min,max);
+      if (diff==="easy"){
+        // toss in edge cases more often
+        if (Math.random()<0.25) n = [0,1,2][Math.floor(Math.random()*3)];
+      }
+      const s = truthSet(n);
+      // avoid trivial flood of even composites
+      if (!(max>=51 && s.has("even") && s.has("composite") && Math.random()<0.5)) break;
+    }
+    state.n = n; state.display = formatWithSpaces(n);
+    renderNumber(n);
+    els.steps.style.display = "none"; els.steps.open = false;
+  }
+
+  // ---------- Feedback & steps ----------
+  function clearFeedback(){
+    els.feedback.style.display = "none"; els.feedback.className = "feedback"; els.feedback.textContent = "";
+    els.steps.style.display = "none"; els.steps.open = false;
+  }
+
+  function beep(ok){
+    if (!state.soundOn) return;
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = "sine"; osc.frequency.value = ok ? 880 : 220; gain.gain.value = 0.12;
+    osc.connect(gain); gain.connect(ctx.destination); osc.start();
+    setTimeout(()=>{ osc.stop(); ctx.close(); }, 150);
+  }
+
+  function showPopup(msg){
+    els.popup.textContent = msg;
+    els.popup.style.display = "block";
+    setTimeout(()=>{ els.popup.style.display = "none"; }, 900);
+  }
+
+  function explain(n, truths){
+    const evenOdd = (n%2===0) ? `${n} is even because ${n} ÷ 2 = ${n/2} with no remainder.`
+                              : `${n} is odd because it is not divisible by 2.`;
+    let primeComposite;
+    if (n<=1){
+      primeComposite = `${n} is neither prime nor composite (definition applies only to integers > 1).`;
+    }else{
+      const res = factorsUpToSqrt(n);
+      if (res.isPrime) primeComposite = `${n} is prime (no divisors other than 1 and itself; none found up to √${n}).`;
+      else primeComposite = `${n} is composite because ${n} = ${res.factor[0]} × ${res.factor[1]}.`;
+    }
+    const steps = [];
+    if (n>1){
+      const res = factorsUpToSqrt(n);
+      steps.push(...res.steps);
+      if (res.factor) steps.push(`Factor found: ${res.factor[0]} × ${res.factor[1]}.`);
+    }
+    const checks = Array.from(truths).map(x=>x[0].toUpperCase()+x.slice(1)).join(", ");
+    els.stepsContent.innerHTML = `
+      <div class="pvrow">
+        <div class="pv"><b>Truth set:</b> ${checks || "—"}</div>
+        <div class="pv"><b>Parity:</b> ${evenOdd}</div>
+        <div class="pv"><b>Prime/Composite:</b> ${primeComposite}</div>
+      </div>
+      ${steps.length?('<div style="margin-top:8px; color:#cbd5e1"><b>Divisibility checks:</b> '+steps.join(" ")+'</div>'):""}
+    `;
+  }
+
+  function updateSummary(){
+    els.sumTotal.textContent = state.total;
+    els.sumCorrect.textContent = state.correct;
+    const acc = state.total ? Math.round(100*state.correct/state.total) : 0;
+    els.sumAcc.textContent = acc + "%";
+    els.sumScore.textContent = state.score;
+    els.incorrectList.querySelector("summary").textContent = "Incorrect Answers (" + state.incorrect.length + ")";
+    els.incItems.innerHTML = "";
+    state.incorrect.forEach((it, idx)=>{
+      const div = document.createElement("div");
+      div.style.border = "1px solid #334155"; div.style.borderRadius = "10px"; div.style.padding = "8px";
+      div.innerHTML = `
+        <div><b>Q${idx+1}:</b> ${it.display}</div>
+        <div>Your checks: <b>${it.user.join(", ") || "(none)"}</b></div>
+        <div>Correct: <b>${it.truths.join(", ") || "(none)"}</b>${it.factor?("<br>Factor: <b>"+it.factor+"</b>"):""}</div>
+      `;
+      els.incItems.appendChild(div);
+    });
+  }
+
+  function submitAnswer(){
+    const user = getChecked();
+    const truths = truthSet(state.n);
+    const ok = setsEqual(user, truths);
+
+    state.total += 1;
+    if (ok){
+      state.correct += 1; state.streak += 1;
+      state.score += 10 + (state.streak % 5 === 0 ? 5 : 0);
+      els.feedback.className = "feedback ok"; els.feedback.style.display = "block";
+      els.feedback.textContent = "Correct!";
+      beep(true); showPopup("Correct!");
+      els.steps.style.display = "none";
+    }else{
+      state.streak = 0;
+      els.feedback.className = "feedback bad"; els.feedback.style.display = "block";
+      els.feedback.textContent = "Incorrect. See the reasoning below.";
+      const truthsA = Array.from(truths).map(x=>x[0].toUpperCase()+x.slice(1));
+      let factorTxt = "";
+      if (state.n>1){
+        const res = factorsUpToSqrt(state.n);
+        if (!res.isPrime && res.factor) factorTxt = res.factor[0]+" × "+res.factor[1];
+      }
+      state.incorrect.push({
+        display: state.display,
+        user: Array.from(user).map(x=>x[0].toUpperCase()+x.slice(1)),
+        truths: truthsA,
+        factor: factorTxt
+      });
+      explain(state.n, truths);
+      els.steps.style.display = "block";
+    }
+    updateSummary();
+  }
+
+  // ---------- Timer ----------
+  function startTimerIfNeeded(){
+    if (!state.timerOn || state.timerId) return;
+    tickTimer();
+    state.timerId = setInterval(tickTimer, 1000);
+  }
+  function tickTimer(){
+    if (state.timeRemaining <= 0){
+      stopTimer();
+      els.timeLeft.textContent = "0 s";
+      showPopup("Time up! See summary.");
+      return;
+    }
+    state.timeRemaining -= 1;
+    els.timeLeft.textContent = state.timeRemaining + " s";
+  }
+  function stopTimer(){ if (state.timerId){ clearInterval(state.timerId); state.timerId = null; } }
+
+  function resetSession(){
+    stopTimer();
+    state.total = 0; state.correct = 0; state.score = 0; state.streak = 0; state.incorrect = [];
+    els.timeLeft.textContent = "";
+    if (els.timerToggle.checked){
+      state.timerOn = true;
+      state.timeRemaining = parseInt(els.timerLen.value,10);
+      els.timeLeft.textContent = state.timeRemaining + " s";
+      startTimerIfNeeded();
+    }else{
+      state.timerOn = false;
+      state.timeRemaining = 0;
+      els.timeLeft.textContent = "";
+    }
+    updateSummary();
+    nextQuestion();
+  }
+
+  // ---------- Events ----------
+  document.getElementById("submitBtn").addEventListener("click", submitAnswer);
+  document.getElementById("nextBtn").addEventListener("click", ()=>{ nextQuestion(); startTimerIfNeeded(); });
+  document.getElementById("clearBtn").addEventListener("click", ()=> setChecked(new Set()));
+  els.difficulty.addEventListener("change", ()=> nextQuestion());
+  els.timerToggle.addEventListener("change", ()=>{
+    const on = els.timerToggle.checked;
+    els.timerLen.disabled = !on;
+    if (!on){ stopTimer(); state.timerOn = false; state.timeRemaining = 0; els.timeLeft.textContent = ""; }
+    else { state.timerOn = true; state.timeRemaining = parseInt(els.timerLen.value,10); els.timeLeft.textContent = state.timeRemaining + " s"; startTimerIfNeeded(); }
+  });
+  els.timerLen.addEventListener("change", ()=>{
+    if (els.timerToggle.checked){
+      state.timeRemaining = parseInt(els.timerLen.value,10);
+      els.timeLeft.textContent = state.timeRemaining + " s";
+    }
+  });
+  els.soundToggle.addEventListener("change", ()=>{ state.soundOn = els.soundToggle.checked; });
+  els.contrastToggle.addEventListener("change", ()=>{ document.body.classList.toggle("hc", els.contrastToggle.checked); });
+  document.getElementById("resetBtn").addEventListener("click", ()=> resetSession());
+
+  // Keyboard: 1–4 toggle boxes, Enter submit, Esc clear
+  document.addEventListener("keydown", (e)=>{
+    if (document.getElementById("howtoModal").style.display === "flex") return;
+    const k = e.key;
+    if (["1","2","3","4"].includes(k)){
+      const idx = parseInt(k,10)-1;
+      const boxes = els.choices.querySelectorAll("input[type=checkbox]");
+      if (boxes[idx]){ boxes[idx].checked = !boxes[idx].checked; boxes[idx].focus(); }
+    }else if (k === "Enter"){ submitAnswer(); }
+    else if (k === "Escape"){ setChecked(new Set()); }
+  });
+
+  // Modal
+  function openHowto(){ els.howto.style.display = "flex"; els.howto.setAttribute("aria-hidden","false"); }
+  function closeHowto(){ els.howto.style.display = "none"; els.howto.setAttribute("aria-hidden","true"); nextQuestion(); }
+  els.closeHowto.addEventListener("click", ()=>{ closeHowto(); });
+
+  // ---------- Init ----------
+  state.soundOn = els.soundToggle.checked;
+  document.body.classList.toggle("hc", els.contrastToggle.checked);
+  openHowto();
+  els.timerLen.disabled = !els.timerToggle.checked;
+})();
+</script>
+</body>
+</html>
